@@ -1,0 +1,117 @@
+==============================================================
+  PSEUDOCODE: Infix / Prefix / Postfix Notation Converter
+==============================================================
+
+PROGRAM NotationConverter
+
+  DEFINE OPERATORS = ['+', '-', '*', '/']
+
+  ─────────────────────────────────────────
+  FUNCTION evaluate(a, b, op) → number
+  ─────────────────────────────────────────
+    IF op == '+' THEN RETURN a + b
+    IF op == '-' THEN RETURN a - b
+    IF op == '*' THEN RETURN a * b
+    IF op == '/' THEN
+        IF b == 0 THEN RAISE "Division by zero"
+        RETURN a / b
+    ELSE RAISE "Unknown operator"
+  END FUNCTION
+
+  ─────────────────────────────────────────
+  FUNCTION toInfix(a, b, op) → string
+  ─────────────────────────────────────────
+    RETURN  a + " " + op + " " + b
+    -- Example: 3 + 5
+
+  FUNCTION toPrefix(a, b, op) → string
+  ─────────────────────────────────────────
+    RETURN  op + " " + a + " " + b
+    -- Example: + 3 5
+
+  FUNCTION toPostfix(a, b, op) → string
+  ─────────────────────────────────────────
+    RETURN  a + " " + b + " " + op
+    -- Example: 3 5 +
+
+  ─────────────────────────────────────────
+  FUNCTION displayAll(a, b, op)
+  ─────────────────────────────────────────
+    result ← evaluate(a, b, op)
+    PRINT "Infix   : " + toInfix(a, b, op)   + " = " + result
+    PRINT "Prefix  : " + toPrefix(a, b, op)  + " = " + result
+    PRINT "Postfix : " + toPostfix(a, b, op) + " = " + result
+  END FUNCTION
+
+  ─────────────────────────────────────────
+  MAIN PROCEDURE
+  ─────────────────────────────────────────
+  keepRunning ← TRUE
+
+  WHILE keepRunning DO
+
+    // ── Step 1: Get Inputs ──────────────
+    PRINT "Enter value a:"
+    READ a  (validate: must be a number)
+
+    PRINT "Enter value b:"
+    READ b  (validate: must be a number)
+
+    PRINT "Enter operator (+, -, *, /):"
+    READ op
+    WHILE op NOT IN OPERATORS DO
+        PRINT "Invalid operator. Try again."
+        READ op
+    END WHILE
+
+    // ── Step 2: Choose Notation Mode ───
+    PRINT "Choose mode: 1=Infix  2=Prefix  3=Postfix  4=All"
+    READ mode
+    WHILE mode NOT IN [1, 2, 3, 4] DO
+        PRINT "Enter 1–4."
+        READ mode
+    END WHILE
+
+    // ── Step 3: Compute & Display ──────
+    TRY
+        result ← evaluate(a, b, op)
+
+        IF mode == 1 THEN
+            PRINT "Infix   : " + toInfix(a, b, op) + " = " + result
+
+        ELSE IF mode == 2 THEN
+            PRINT "Prefix  : " + toPrefix(a, b, op) + " = " + result
+
+        ELSE IF mode == 3 THEN
+            PRINT "Postfix : " + toPostfix(a, b, op) + " = " + result
+
+        ELSE IF mode == 4 THEN
+            CALL displayAll(a, b, op)
+
+    CATCH ArithmeticException AS e
+        PRINT "Error: " + e.message
+    END TRY
+
+    // ── Step 4: Repeat? ────────────────
+    PRINT "Convert another expression? (y/n)"
+    READ again
+    IF again != 'y' THEN keepRunning ← FALSE
+
+  END WHILE
+
+  PRINT "Goodbye!"
+
+END PROGRAM
+
+==============================================================
+  NOTATION REFERENCE
+==============================================================
+
+  Notation   | Format          | Example (a=3, b=5, op=+)
+  -----------|-----------------|-------------------------
+  Infix      | a  OP  b        | 3 + 5
+  Prefix     | OP  a  b        | + 3 5
+  Postfix    | a  b  OP        | 3 5 +
+
+  All three expressions evaluate to the same result: 8
+==============================================================
